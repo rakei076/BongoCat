@@ -5,11 +5,13 @@ import { Menu } from '@tauri-apps/api/menu'
 import { sep } from '@tauri-apps/api/path'
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { exists, readDir } from '@tauri-apps/plugin-fs'
-import { useDebounceFn, useEventListener } from '@vueuse/core'
+import { useDebounceFn, useEventListener, useIntervalFn } from '@vueuse/core'
 import { round } from 'es-toolkit'
 import { nth } from 'es-toolkit/compat'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { useAgentBusy } from '@/composables/useAgentBusy'
+import { useAgentMonitors } from '@/composables/useAgentMonitors'
 import { useDevice } from '@/composables/useDevice'
 import { useGamepad } from '@/composables/useGamepad'
 import { useModel } from '@/composables/useModel'
@@ -24,6 +26,8 @@ import { join } from '@/utils/path'
 import { clearObject } from '@/utils/shared'
 
 const { startListening } = useDevice()
+useAgentBusy()
+useAgentMonitors()
 const appWindow = getCurrentWebviewWindow()
 const { modelSize, handleLoad, handleDestroy, handleResize, handleKeyChange } = useModel()
 const catStore = useCatStore()
@@ -32,12 +36,40 @@ const modelStore = useModelStore()
 const generalStore = useGeneralStore()
 const resizing = ref(false)
 const backgroundImagePath = ref<string>()
+const activityDotFrame = ref(0)
 const { stickActive } = useGamepad()
 const { isMounted, setWindowPosition } = useWindowPosition()
+
+const animatedActivityLabel = computed(() => {
+  if (!catStore.agent.busy || !catStore.agent.activityLabel) return ''
+
+  const suffix = '.'.repeat((activityDotFrame.value % 3) + 1)
+
+  return `${catStore.agent.activityLabel}${suffix}`
+})
+
+const compactTaskLabel = computed(() => {
+  const task = catStore.agent.currentTask.trim()
+
+  if (!task) return ''
+
+  const cleaned = task
+    .replace(/\s+/g, ' ')
+    .replace(/^running\s+/i, '')
+    .replace(/^执行[:：]?\s*/, '')
+
+  if (cleaned.length <= 22) return cleaned
+
+  return `${cleaned.slice(0, 22)}...`
+})
 
 onMounted(startListening)
 
 onUnmounted(handleDestroy)
+
+const { pause: pauseActivityPulse, resume: resumeActivityPulse } = useIntervalFn(() => {
+  activityDotFrame.value = (activityDotFrame.value + 1) % 3
+}, 420, { immediate: false })
 
 const debouncedResize = useDebounceFn(async () => {
   await handleResize()
@@ -59,7 +91,6 @@ watch(() => modelStore.currentModel, async (model) => {
   await handleLoad()
 
   const path = join(model.path, 'resources', 'background.png')
-
   const existed = await exists(path)
 
   backgroundImagePath.value = existed ? convertFileSrc(path) : void 0
@@ -121,6 +152,16 @@ watch(() => catStore.window.alwaysOnTop, setAlwaysOnTop, { immediate: true })
 
 watch(() => generalStore.app.taskbarVisible, setTaskbarVisibility, { immediate: true })
 
+watch(() => catStore.agent.busy, (busy) => {
+  activityDotFrame.value = 0
+
+  if (busy) {
+    resumeActivityPulse()
+  } else {
+    pauseActivityPulse()
+  }
+}, { immediate: true })
+
 function handleMouseDown() {
   appWindow.startDragging()
 }
@@ -152,7 +193,7 @@ function handleMouseMove(event: MouseEvent) {
 <template>
   <div
     v-show="isMounted"
-    class="relative size-screen overflow-hidden children:(absolute size-full)"
+    class="relative size-screen overflow-visible children:(absolute size-full)"
     :class="{ '-scale-x-100': catStore.model.mirror }"
     :style="{
       opacity: catStore.window.opacity / 100,
@@ -162,6 +203,40 @@ function handleMouseMove(event: MouseEvent) {
     @mousedown="handleMouseDown"
     @mousemove="handleMouseMove"
   >
+    <div
+      v-if="catStore.agent.bubbleVisible"
+      class="pointer-events-none absolute top-6 z-50 max-w-[12rem] w-max"
+      :class="catStore.model.mirror ? 'left-3' : 'right-3'"
+    >
+      <div class="relative max-w-[12rem] border-[3px] border-black rounded-[18px] bg-white px-4 py-2 text-center text-[14px] text-black font-700 leading-snug shadow-[4px_4px_0_#000]">
+        {{ catStore.agent.bubbleMessage }}
+        <div
+          class="absolute top-full h-4 w-4 rotate-45 border-b-[3px] border-r-[3px] border-black bg-white -translate-y-[11px]"
+          :class="catStore.model.mirror ? 'left-5' : 'right-5'"
+        />
+      </div>
+    </div>
+
+    <div
+      v-if="catStore.agent.busy && catStore.agent.activityLabel"
+      class="pointer-events-none absolute top-6 z-40 max-w-[12rem] w-max"
+      :class="catStore.model.mirror ? 'left-3' : 'right-3'"
+    >
+      <div class="relative max-w-[12rem] border-[3px] border-black rounded-[18px] bg-white px-4 py-2 text-center text-[14px] text-black font-700 leading-snug shadow-[4px_4px_0_#000]">
+        {{ animatedActivityLabel }}
+        <div
+          v-if="compactTaskLabel"
+          class="mt-1 text-[11px] font-500 leading-snug opacity-80"
+        >
+          {{ compactTaskLabel }}
+        </div>
+        <div
+          class="absolute top-full h-4 w-4 rotate-45 border-b-[3px] border-r-[3px] border-black bg-white -translate-y-[11px]"
+          :class="catStore.model.mirror ? 'left-5' : 'right-5'"
+        />
+      </div>
+    </div>
+
     <img
       v-if="backgroundImagePath"
       class="object-cover"

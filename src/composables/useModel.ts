@@ -25,28 +25,54 @@ export function useModel() {
   const modelStore = useModelStore()
   const catStore = useCatStore()
   const modelSize = ref<ModelSize>()
+  let loadRequestId = 0
+
+  const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+  async function tryLoadModel(path: string, requestId: number, retries = 1) {
+    try {
+      const { width, height, ...rest } = await live2d.load(path)
+
+      if (requestId !== loadRequestId) return
+
+      modelSize.value = { width, height }
+
+      await handleResize()
+
+      Object.assign(modelStore, rest)
+    } catch (error) {
+      if (retries > 0) {
+        await wait(180)
+
+        if (requestId !== loadRequestId) return
+
+        return tryLoadModel(path, requestId, retries - 1)
+      }
+
+      modelSize.value = void 0
+      message.error(String(error))
+    }
+  }
 
   async function handleLoad() {
     try {
       if (!modelStore.currentModel) return
 
+      loadRequestId += 1
+
       const { path } = modelStore.currentModel
+      const requestId = loadRequestId
 
       await resolveResource(path)
-
-      const { width, height, ...rest } = await live2d.load(path)
-
-      modelSize.value = { width, height }
-
-      handleResize()
-
-      Object.assign(modelStore, rest)
+      await tryLoadModel(path, requestId)
     } catch (error) {
+      modelSize.value = void 0
       message.error(String(error))
     }
   }
 
   function handleDestroy() {
+    loadRequestId += 1
     live2d.destroy()
   }
 

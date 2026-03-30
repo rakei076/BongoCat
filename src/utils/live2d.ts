@@ -76,6 +76,7 @@ class Live2d {
   public destroy() {
     if (!this.model) return
 
+    this.app?.stage.removeChild(this.model)
     this.model?.destroy()
 
     this.model = null

@@ -60,8 +60,9 @@ export const useModelStore = defineStore('model', () => {
     }
 
     const matched = find(nextModels, { id: currentModel.value?.id })
+    const standardModel = find(nextModels, { mode: 'standard' })
 
-    currentModel.value = matched ?? nextModels[0]
+    currentModel.value = standardModel ?? matched ?? nextModels[0]
 
     models.value = nextModels
   }

@@ -25,6 +25,9 @@ pub fn run() {
 
             setup::default(&app_handle, main_window.clone(), preference_window.clone());
 
+            #[cfg(debug_assertions)]
+            show_preference_window(&app_handle);
+
             Ok(())
         })
         .invoke_handler(generate_handler![

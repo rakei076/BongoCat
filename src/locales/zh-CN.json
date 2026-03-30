@@ -3,6 +3,44 @@
     "main": {
       "hints": {
         "redrawing": "重绘中..."
+      },
+      "bubble": {
+        "codexComplete": "Codex已完成",
+        "claudeComplete": "Claude Code已完成",
+        "codexAttention": "Codex 需要你确认",
+        "claudeAttention": "Claude Code 需要你确认",
+        "codexError": "Codex 遇到错误",
+        "claudeError": "Claude Code 遇到错误"
+      },
+      "status": {
+        "thinking": "代理正在思考",
+        "coding": "代理正在编程",
+        "researching": "代理正在浏览文档",
+        "searching": "代理正在搜索代码",
+        "editing": "代理正在修改文件",
+        "testing": "代理正在执行测试",
+        "waiting": "代理正在等待确认",
+        "error": "代理遇到错误",
+        "codex": {
+          "thinking": "Codex 正在思考",
+          "coding": "Codex 正在编程",
+          "researching": "Codex 正在浏览文档",
+          "searching": "Codex 正在搜索代码",
+          "editing": "Codex 正在修改文件",
+          "testing": "Codex 正在执行测试",
+          "waiting": "Codex 正在等待确认",
+          "error": "Codex 遇到错误"
+        },
+        "claude": {
+          "thinking": "Claude Code 正在思考",
+          "coding": "Claude Code 正在编程",
+          "researching": "Claude Code 正在浏览文档",
+          "searching": "Claude Code 正在搜索代码",
+          "editing": "Claude Code 正在修改文件",
+          "testing": "Claude Code 正在执行测试",
+          "waiting": "Claude Code 正在等待确认",
+          "error": "Claude Code 遇到错误"
+        }
       }
     },
     "preference": {

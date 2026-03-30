@@ -3,6 +3,44 @@
     "main": {
       "hints": {
         "redrawing": "Redrawing..."
+      },
+      "bubble": {
+        "codexComplete": "Codex Complete",
+        "claudeComplete": "Claude Code Complete",
+        "codexAttention": "Codex needs your confirmation",
+        "claudeAttention": "Claude Code needs your confirmation",
+        "codexError": "Codex hit an error",
+        "claudeError": "Claude Code hit an error"
+      },
+      "status": {
+        "thinking": "Agent is thinking",
+        "coding": "Agent is coding",
+        "researching": "Agent is browsing docs",
+        "searching": "Agent is searching code",
+        "editing": "Agent is editing files",
+        "testing": "Agent is running tests",
+        "waiting": "Agent is waiting for you",
+        "error": "Agent hit an error",
+        "codex": {
+          "thinking": "Codex is thinking",
+          "coding": "Codex is coding",
+          "researching": "Codex is browsing docs",
+          "searching": "Codex is searching code",
+          "editing": "Codex is editing files",
+          "testing": "Codex is running tests",
+          "waiting": "Codex is waiting for you",
+          "error": "Codex hit an error"
+        },
+        "claude": {
+          "thinking": "Claude Code is thinking",
+          "coding": "Claude Code is coding",
+          "researching": "Claude Code is browsing docs",
+          "searching": "Claude Code is searching code",
+          "editing": "Claude Code is editing files",
+          "testing": "Claude Code is running tests",
+          "waiting": "Claude Code is waiting for you",
+          "error": "Claude Code hit an error"
+        }
       }
     },
     "preference": {

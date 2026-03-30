@@ -1,7 +1,25 @@
+import type { ActivityKind, AgentSource } from '@/composables/agents/types'
+
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 
 export interface CatStore {
+  agent: {
+    busy: boolean
+    source: AgentSource
+    lastEventType?: string
+    activityKind: ActivityKind
+    activityLabel: string
+    currentTask: string
+    bubbleMessage: string
+    bubbleVisible: boolean
+    recentMessages: Array<{
+      id: string
+      source: AgentSource
+      text: string
+      timestamp: number
+    }>
+  }
   model: {
     mirror: boolean
     single: boolean
@@ -47,6 +65,18 @@ export const useCatStore = defineStore('cat', () => {
   /** @deprecated 用于标识数据是否已迁移，后续版本将删除 */
   const migrated = ref(false)
 
+  const agent = reactive<CatStore['agent']>({
+    busy: false,
+    source: 'idle',
+    lastEventType: void 0,
+    activityKind: 'idle',
+    activityLabel: '',
+    currentTask: '',
+    bubbleMessage: '',
+    bubbleVisible: false,
+    recentMessages: [],
+  })
+
   const model = reactive<CatStore['model']>({
     mirror: false,
     single: false,
@@ -83,6 +113,7 @@ export const useCatStore = defineStore('cat', () => {
 
   return {
     migrated,
+    agent,
     model,
     window,
     init,
